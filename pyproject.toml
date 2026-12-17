@@ -1,0 +1,103 @@
+[project]
+name = "stem-separator"
+version = "0.1.0"
+description = "Split a song into separate instrument tracks (stems) ready to drop into Ableton Live or any DAW."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+requires-python = ">=3.10"
+authors = [{ name = "stem-separator contributors" }]
+keywords = ["stems", "source separation", "demucs", "music", "ableton", "audio"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: X11 Applications :: Qt",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+]
+dependencies = [
+    # Separation models (Hybrid Transformer Demucs). Its inference code is pure PyTorch.
+    "demucs>=4.1.0",
+    # PyTorch 2.3+ is not published for Intel Macs: stay on 2.2.x there (CPU, MKL).
+    "torch>=2.2,<2.3; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "torch>=2.5; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    # PyTorch 2.2 was built against NumPy 1.x.
+    "numpy>=1.24,<2; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "numpy>=2; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    # Audio reading (WAV, AIFF, FLAC, OGG, MP3) and WAV writing through libsndfile.
+    "soundfile>=0.12.1",
+    # Desktop interface.
+    "PySide6-Essentials>=6.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/aurelp57/stem-separator"
+Issues = "https://github.com/aurelp57/stem-separator/issues"
+
+[project.scripts]
+stem-separator = "stem_separator.cli:main"
+
+[project.gui-scripts]
+stem-separator-gui = "stem_separator.gui.app:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stem_separator"]
+
+# ---------------------------------------------------------------------------
+# uv configuration (the recommended way to install and run the project)
+# ---------------------------------------------------------------------------
+[tool.uv]
+# `sphn` is a demucs dependency used only by `demucs.api`, which we never import.
+# It has no Intel macOS wheels, so we skip it there instead of compiling it.
+override-dependencies = [
+    "sphn>=0.1.12; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+]
+
+[tool.uv.sources]
+# On Windows, PyPI only has CPU builds of PyTorch: take the CUDA build from the
+# official PyTorch index so NVIDIA GPUs are used. It still runs on CPU-only PCs.
+# (Linux PyPI wheels already include CUDA; macOS uses the default PyPI wheels.)
+torch = [
+    { index = "pytorch-cuda", marker = "sys_platform == 'win32'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cuda"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+# ---------------------------------------------------------------------------
+# Tooling
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = [
+    "RUF001", # ambiguous unicode characters: we use typographic characters in UI strings
+    "RUF002",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -m 'not real_model'"
+markers = [
+    "real_model: downloads and runs the real pretrained model; run with -m real_model",
+]

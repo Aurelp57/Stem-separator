@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Audio produced while testing
+*.wav
+*.flac
+*.mp3
+*.aif
+*.aiff
+*.m4a
+stems/
+!tests/data/**
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

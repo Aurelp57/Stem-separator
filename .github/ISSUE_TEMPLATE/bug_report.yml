@@ -1,0 +1,48 @@
+name: Bug report
+description: Something does not work as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Drop a 48 kHz FLAC file on the window
+        2. Tick "Piano" under "Backing track without"
+        3. Click Separate
+  - type: textarea
+    id: output
+    attributes:
+      label: Error message or messages panel
+      description: Copy the text from the window's messages panel or from the terminal.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `uv run stem-separator --version`
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: devices
+    attributes:
+      label: Devices
+      description: Output of `uv run stem-separator --list-devices`
+      render: text
